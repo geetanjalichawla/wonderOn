@@ -1,0 +1,18 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const AuthController_1 = require("../controllers/AuthController");
+const authMiddleware_1 = require("../middleware/authMiddleware");
+const UserRepository_1 = require("../repositories/UserRepository");
+const PasswordService_1 = require("../services/PasswordService");
+const TokenService_1 = require("../services/TokenService");
+const AuthService_1 = require("../services/AuthService");
+const KafkaService_1 = require("../kafka/KafkaService");
+const authService = new AuthService_1.AuthService(new UserRepository_1.UserRepository(), new PasswordService_1.PasswordService(), new TokenService_1.TokenService(), KafkaService_1.kafkaEventService);
+const controller = new AuthController_1.AuthController(authService);
+const router = (0, express_1.Router)();
+router.post("/register", controller.register);
+router.post("/login", controller.login);
+router.post("/logout", controller.logout);
+router.get("/profile", authMiddleware_1.authMiddleware.handle, controller.profile);
+exports.default = router;
